@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>photobooth 🌸</title>
+<link rel="stylesheet" href="style.css">
+<script src="flowers.js"></script>
+<style>
+  .hero{
+    padding:70px 6vw 60px;
+    display:grid;grid-template-columns:1.1fr .9fr;gap:40px;
+    align-items:center;
+    min-height:70vh;
+  }
+  .hero h1{font-size:56px;line-height:1.05;}
+  .hero .lede{font-size:18px;max-width:440px;margin:18px 0 30px;color:#7a4d5c;}
+  .hero-art{
+    position:relative;
+    display:flex;justify-content:center;align-items:center;
+    height:420px;
+  }
+  .strip-preview{
+    width:190px;background:var(--white);border-radius:18px;
+    padding:14px 14px 34px;box-shadow:var(--shadow);
+    transform:rotate(-6deg);
+    animation:float 4.5s ease-in-out infinite;
+  }
+  .strip-preview .shot{
+    height:110px;border-radius:12px;margin-bottom:10px;
+    background:linear-gradient(135deg,#ffc1d0,#f6c667 60%,#cf7486);
+  }
+  .strip-preview .cap{
+    text-align:center;font-family:'Caveat',cursive;color:var(--blush-deep);font-size:20px;font-weight:700;
+  }
+  @keyframes float{
+    0%,100%{transform:rotate(-6deg) translateY(0);}
+    50%{transform:rotate(-3deg) translateY(-14px);}
+  }
+  .sparkle{position:absolute;font-size:26px;animation:spin 3.5s linear infinite;}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+  .steps{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+    padding:50px 6vw 70px;
+  }
+  .step{
+    background:var(--white);border-radius:22px;padding:28px 22px;
+    box-shadow:var(--shadow);text-align:center;
+  }
+  .step .num{
+    width:46px;height:46px;border-radius:50%;
+    background:var(--blush-light);color:var(--blush-deep);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fredoka',sans-serif;font-weight:700;margin:0 auto 12px;
+  }
+  .step h3{font-size:19px;}
+  .step p{font-size:14.5px;color:#7a4d5c;margin:0;}
+
+  .cta-band{
+    margin:0 6vw 80px;
+    background:var(--blush-deep);
+    color:var(--white);
+    border-radius:28px;
+    padding:50px 6vw;
+    text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .cta-band h2{color:var(--white);font-size:34px;}
+  .cta-band p{color:#ffe3ea;margin-bottom:24px;}
+  .cta-band .btn-outline{background:var(--white);}
+
+  @media(max-width:840px){
+    .hero{grid-template-columns:1fr;padding-top:40px;}
+    .hero h1{font-size:40px;}
+    .steps{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div id="petals"></div>
+
+<nav class="navbar">
+  <div class="logo">🌷 photo<span class="script" style="font-size:26px;">booth</span></div>
+  <div class="nav-links">
+    <a href="index.html">home</a>
+    <a href="booth.html">the booth</a>
+  </div>
+  <a href="booth.html" class="btn btn-primary">Start snapping 📸</a>
+</nav>
+
+<section class="hero">
+  <div>
+    <span class="script" style="font-size:22px;">a tiny keepsake machine</span>
+    <h1>Keep the <span class="script" style="font-size:56px;">silly</span><br>little moments.</h1>
+    <p class="lede">photobooth turns your camera into a cozy little strip-maker — pick a filter, strike a pose, decorate it with flowers &amp; stickers, and keep it forever.</p>
+    <div class="row">
+      <a href="booth.html" class="btn btn-primary">Step inside 🌸</a>
+      <a href="#how" class="btn btn-outline">How it works</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <span class="sparkle" style="top:10px;left:20px;">✨</span>
+    <span class="sparkle" style="bottom:20px;right:10px;animation-delay:1s;display:inline-block;"><img src="" data-flower="daisy" style="width:28px;height:28px;" alt=""></span>
+    <div class="strip-preview">
+      <div class="shot"></div>
+      <div class="shot"></div>
+      <div class="shot"></div>
+      <div class="cap">besties, 2026</div>
+    </div>
+  </div>
+</section>
+
+<div class="scallop" style="--_c:#ffffff;"></div>
+
+<section id="how" style="background:var(--white);">
+  <div class="container">
+    <h2 class="center" style="padding-top:50px;font-size:32px;">Three little steps</h2>
+  </div>
+  <div class="steps container">
+    <div class="step">
+      <div class="num">1</div>
+      <h3>🌷 Say hello</h3>
+      <p>You're here! This page is just the welcome mat.</p>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <h3>📸 Strike a pose</h3>
+      <p>Pick how many frames and a mood filter, then let the countdown do its thing.</p>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <h3>💌 Decorate & keep</h3>
+      <p>Pick a polaroid template, add cute stickers, and download your strip to keep forever.</p>
+    </div>
+  </div>
+</section>
+
+<div class="scallop up" style="--_c:#ffffff;"></div>
+
+<section class="cta-band">
+  <span class="sparkle" style="top:14px;left:8%;display:inline-block;"><img src="" data-flower="blossom" style="width:26px;height:26px;" alt=""></span>
+  <span class="sparkle" style="bottom:10px;right:10%;animation-delay:.7s;">✨</span>
+  <h2>Ready to make a strip?</h2>
+  <p>It only takes a minute, and it's yours to keep.</p>
+  <a href="booth.html" class="btn btn-outline">Enter the booth →</a>
+</section>
+
+<footer>made with 🌷 &amp; a little bit of glitter — photobooth</footer>
+
+<script>
+  document.querySelectorAll('img[data-flower]').forEach(img=>{
+    img.src = flowerDataUrl(img.dataset.flower);
+  });
+
+  const flowerNames=['daisy','blossom','rose','sprig'];
+  const wrap=document.getElementById('petals');
+  for(let i=0;i<16;i++){
+    const p=document.createElement('img');
+    p.className='petal';
+    p.src=flowerDataUrl(flowerNames[Math.floor(Math.random()*flowerNames.length)]);
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=(9+Math.random()*8)+'s';
+    p.style.animationDelay=(Math.random()*10)+'s';
+    const size=(14+Math.random()*16);
+    p.style.width=size+'px';
+    p.style.height=size+'px';
+    wrap.appendChild(p);
+  }
+</script>
+</body>
+</html>

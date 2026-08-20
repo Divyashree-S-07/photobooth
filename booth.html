@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the booth — photobooth 🌸</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .layout{
+    display:grid;grid-template-columns:1.2fr .8fr;gap:34px;
+    padding:44px 6vw 80px;
+    align-items:start;
+  }
+  .stage{
+    background:#3a2530;
+    border-radius:26px;
+    padding:14px;
+    box-shadow:var(--shadow);
+    position:relative;
+    aspect-ratio: 4/5;
+    display:flex;flex-direction:column;
+  }
+  .video-wrap{
+    position:relative;flex:1;border-radius:18px;overflow:hidden;
+    background:#241620;display:flex;align-items:center;justify-content:center;
+  }
+  video, #shotCanvas{width:100%;height:100%;object-fit:cover;display:block;}
+  #shotCanvas{display:none;}
+  .placeholder{color:#ffd7e2;text-align:center;font-family:'Fredoka',sans-serif;padding:20px;}
+  .placeholder .btn{margin-top:14px;}
+  .countdown{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    font-family:'Fredoka',sans-serif;font-size:120px;color:#fff;
+    text-shadow:0 6px 30px rgba(0,0,0,.4);
+  }
+  .flash{
+    position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;
+  }
+  .flash.go{animation:flashpop .4s ease;}
+  @keyframes flashpop{0%{opacity:.9}100%{opacity:0}}
+
+  .stage-footer{
+    display:flex;justify-content:space-between;align-items:center;
+    color:#ffd7e2;font-size:12.5px;font-family:'Fredoka',sans-serif;
+    padding:10px 4px 2px;
+  }
+  .thumbs{display:flex;gap:8px;padding:8px 4px 0;}
+  .thumbs .t{
+    width:44px;height:44px;border-radius:10px;background:#241620;
+    background-size:cover;background-position:center;
+    border:2px solid #56384a;
+  }
+
+  .panel{
+    background:var(--white);border-radius:24px;padding:26px;
+    box-shadow:var(--shadow);
+  }
+  .panel h3{font-size:20px;margin-bottom:4px;}
+  .panel .hint{font-size:13.5px;color:#8a5a6b;margin-bottom:18px;}
+  .choice-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+  .chip{
+    padding:10px 18px;border-radius:999px;border:2px solid var(--blush-mid);
+    background:var(--white);font-family:'Fredoka',sans-serif;font-weight:600;
+    font-size:14px;cursor:pointer;transition:all .15s;
+  }
+  .chip.active{background:var(--blush-deep);border-color:var(--blush-deep);color:#fff;}
+  .chip:hover{transform:translateY(-2px);}
+  label.small{font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;color:var(--blush-deep);
+    text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:10px;}
+
+  .panel .actions{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+
+  /* printer overlay */
+  .printer-overlay{
+    position:fixed;inset:0;background:rgba(92,50,66,.55);
+    display:none;align-items:center;justify-content:center;z-index:100;
+  }
+  .printer-overlay.show{display:flex;}
+  .printer-box{
+    background:var(--blush-light);border-radius:26px;padding:30px 30px 46px;
+    width:260px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);
+    position:relative;overflow:visible;
+  }
+  .printer-slot{
+    height:16px;background:#5C3242;border-radius:8px;margin-bottom:6px;
+  }
+  .printer-strip{
+    width:150px;margin:0 auto;background:#fff;border-radius:12px;padding:10px 10px 20px;
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+    transform:translateY(-160px);
+    animation:print 2.4s cubic-bezier(.2,.9,.3,1) forwards;
+  }
+  @keyframes print{
+    0%{transform:translateY(-170px);}
+    100%{transform:translateY(6px);}
+  }
+  .printer-strip .mini{height:38px;border-radius:8px;margin-bottom:6px;background:linear-gradient(135deg,#ffc1d0,#f6c667);}
+  .printer-caption{font-family:'Fredoka',sans-serif;font-weight:600;color:var(--blush-deep);margin-top:16px;}
+  .confetti{position:absolute;font-size:20px;opacity:0;}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">🌷 photo<span class="script" style="font-size:26px;">booth</span></div>
+  <div class="nav-links">
+    <a href="index.html">home</a>
+    <a href="booth.html">the booth</a>
+  </div>
+  <a href="index.html" class="btn btn-outline">← back home</a>
+</nav>
+
+<div class="container" style="padding-top:30px;">
+  <span class="script" style="font-size:20px;">the tiny studio</span>
+  <h1 style="font-size:38px;">Get in the frame.</h1>
+</div>
+
+<div class="layout container">
+
+  <div class="stage">
+    <div class="video-wrap" id="videoWrap">
+      <div class="placeholder" id="placeholder">
+        🎥<br>Your camera, when you're ready.<br>
+        <span style="font-size:12.5px;opacity:.8;">We only use it to take your photos — nothing is uploaded anywhere.</span>
+        <div><button class="btn btn-primary" id="enableCam">Enable camera</button></div>
+      </div>
+      <video id="video" autoplay playsinline style="display:none;"></video>
+      <canvas id="shotCanvas"></canvas>
+      <div class="countdown" id="countdown">3</div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <div class="stage-footer">
+      <span id="stageStatus">○ standby camera</span>
+      <span id="stageCount">0 / 4 frames</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Set the scene 🌸</h3>
+    <div class="hint">One strip, one take — you can always start over.</div>
+
+    <label class="small">how many frames?</label>
+    <div class="choice-row" id="frameChoices">
+      <div class="chip" data-frames="3">3</div>
+      <div class="chip active" data-frames="4">4</div>
+      <div class="chip" data-frames="6">6</div>
+    </div>
+
+    <label class="small">mood filter</label>
+    <div class="choice-row" id="filterChoices">
+      <div class="chip active" data-filter="none">original</div>
+      <div class="chip" data-filter="vintage">vintage</div>
+      <div class="chip" data-filter="warm">warm</div>
+      <div class="chip" data-filter="dreamy">dreamy</div>
+      <div class="chip" data-filter="digicam">digicam</div>
+      <div class="chip" data-filter="bw">b&amp;w</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="captureBtn" disabled>Start capturing 📸</button>
+      <button class="btn btn-outline" id="resetBtn">Start over</button>
+    </div>
+  </div>
+</div>
+
+<div class="printer-overlay" id="printerOverlay">
+  <div class="printer-box">
+    <div class="printer-slot"></div>
+    <div class="printer-strip" id="printerStrip">
+      <div class="mini"></div><div class="mini"></div><div class="mini"></div>
+    </div>
+    <div class="printer-caption">your strip is ready! 🌷</div>
+    <div style="margin-top:16px;">
+      <button class="btn btn-primary" id="toDecorate">Decorate this strip →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FILTERS = {
+  none:   'none',
+  vintage:'sepia(0.35) contrast(1.1) brightness(1.05) saturate(1.2)',
+  warm:   'sepia(0.15) saturate(1.35) brightness(1.05) hue-rotate(-4deg)',
+  dreamy: 'brightness(1.12) contrast(0.92) saturate(1.15)',
+  digicam:'contrast(1.3) saturate(1.45) brightness(1.05)',
+  bw:     'grayscale(1) contrast(1.1)'
+};
+
+let frameCount = 4;
+let activeFilter = 'none';
+let stream = null;
+let shots = [];
+
+const video = document.getElementById('video');
+const placeholder = document.getElementById('placeholder');
+const enableCam = document.getElementById('enableCam');
+const captureBtn = document.getElementById('captureBtn');
+const resetBtn = document.getElementById('resetBtn');
+const countdownEl = document.getElementById('countdown');
+const flash = document.getElementById('flash');
+const thumbs = document.getElementById('thumbs');
+const stageCount = document.getElementById('stageCount');
+const stageStatus = document.getElementById('stageStatus');
+const shotCanvas = document.getElementById('shotCanvas');
+
+document.querySelectorAll('#frameChoices .chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('#frameChoices .chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    frameCount = parseInt(c.dataset.frames);
+    stageCount.textContent = `${shots.length} / ${frameCount} frames`;
+  });
+});
+document.querySelectorAll('#filterChoices .chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('#filterChoices .chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    activeFilter = c.dataset.filter;
+    video.style.filter = FILTERS[activeFilter];
+  });
+});
+
+enableCam.addEventListener('click', async ()=>{
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+    video.srcObject = stream;
+    placeholder.style.display='none';
+    video.style.display='block';
+    video.style.filter = FILTERS[activeFilter];
+    stageStatus.textContent = '● camera live';
+    captureBtn.disabled = false;
+  }catch(e){
+    placeholder.innerHTML = "🌸 We need camera access to work our magic!<br><span style='font-size:12.5px;opacity:.85;'>Please allow camera permissions in your browser and refresh.</span>";
+  }
+});
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+async function countdownThen(){
+  countdownEl.style.display='flex';
+  for(let n=3;n>=1;n--){
+    countdownEl.textContent=n;
+    await sleep(700);
+  }
+  countdownEl.style.display='none';
+  takeShot();
+}
+
+function takeShot(){
+  const ctx = shotCanvas.getContext('2d');
+  shotCanvas.width = video.videoWidth;
+  shotCanvas.height = video.videoHeight;
+  ctx.filter = FILTERS[activeFilter];
+  ctx.translate(shotCanvas.width,0);
+  ctx.scale(-1,1); // mirror to match preview
+  ctx.drawImage(video,0,0,shotCanvas.width,shotCanvas.height);
+  const dataUrl = shotCanvas.toDataURL('image/png');
+  shots.push(dataUrl);
+
+  flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+
+  const t = document.createElement('div');
+  t.className='t';
+  t.style.backgroundImage = `url(${dataUrl})`;
+  thumbs.appendChild(t);
+
+  stageCount.textContent = `${shots.length} / ${frameCount} frames`;
+}
+
+captureBtn.addEventListener('click', async ()=>{
+  captureBtn.disabled = true;
+  shots = [];
+  thumbs.innerHTML='';
+  for(let i=0;i<frameCount;i++){
+    await countdownThen();
+    await sleep(500);
+  }
+  captureBtn.disabled = false;
+  showPrinter();
+});
+
+resetBtn.addEventListener('click', ()=>{
+  shots = [];
+  thumbs.innerHTML='';
+  stageCount.textContent = `0 / ${frameCount} frames`;
+});
+
+function showPrinter(){
+  document.getElementById('printerOverlay').classList.add('show');
+  const strip = document.getElementById('printerStrip');
+  strip.innerHTML = shots.map(s=>`<div class="mini" style="background-image:url(${s});background-size:cover;background-position:center;"></div>`).join('') +
+    `<div style="text-align:center;font-family:'Caveat',cursive;color:#B85A75;font-weight:700;font-size:18px;margin-top:6px;">a good little day</div>`;
+}
+
+document.getElementById('toDecorate').addEventListener('click', ()=>{
+  localStorage.setItem('pb_shots', JSON.stringify(shots));
+  localStorage.setItem('pb_filter', activeFilter);
+  window.location.href = 'decorate.html';
+});
+</script>
+</body>
+</html>

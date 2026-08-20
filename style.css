@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap');
+
+:root{
+  --blush-light:#FFE6ED;
+  --blush-mid:#FFD2DF;
+  --blush:#CF7486;
+  --blush-deep:#B85A75;
+  --plum:#5C3242;
+  --white:#FFFFFF;
+  --gold:#F6C667;
+  --shadow: 0 10px 30px rgba(207,116,134,0.25);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--blush-light);
+  color:var(--plum);
+  font-family:'Nunito',sans-serif;
+  overflow-x:hidden;
+}
+
+h1,h2,h3{
+  font-family:'Fredoka',sans-serif;
+  margin:0 0 .3em 0;
+  color:var(--plum);
+}
+
+.script{
+  font-family:'Caveat',cursive;
+  font-weight:700;
+  color:var(--blush-deep);
+}
+
+a{color:inherit;text-decoration:none;}
+
+/* ---------- floating petals (ambient) ---------- */
+.petal{
+  position:fixed;
+  top:-40px;
+  width:22px;height:22px;
+  pointer-events:none;
+  z-index:0;
+  animation:fall linear infinite;
+  opacity:.6;
+}
+@keyframes fall{
+  0%{transform:translateY(0) rotate(0deg);}
+  100%{transform:translateY(110vh) rotate(360deg);}
+}
+
+/* ---------- navbar ---------- */
+.navbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 6vw;
+  background:rgba(255,230,237,0.85);
+  backdrop-filter:blur(6px);
+  border-bottom:2px dashed var(--blush-mid);
+}
+.logo{
+  font-family:'Fredoka',sans-serif;
+  font-weight:700;
+  font-size:24px;
+  color:var(--blush-deep);
+  display:flex;align-items:center;gap:6px;
+}
+.nav-links{display:flex;gap:28px;font-weight:600;font-size:15px;}
+.nav-links a{opacity:.8;transition:opacity .2s, transform .2s;}
+.nav-links a:hover{opacity:1;transform:translateY(-2px);}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;
+  padding:14px 28px;
+  border-radius:999px;
+  border:none;cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover{transform:translateY(-3px) scale(1.03);}
+.btn:active{transform:translateY(0) scale(.98);}
+.btn-primary{
+  background:var(--blush-deep);color:var(--white);
+  box-shadow:var(--shadow);
+}
+.btn-primary:hover{background:#a34a63;}
+.btn-outline{
+  background:var(--white);color:var(--blush-deep);
+  border:2px solid var(--blush-mid);
+}
+.btn-outline:hover{border-color:var(--blush-deep);}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* ---------- flower badge ---------- */
+.flower-badge{
+  --s:74px;
+  width:var(--s);height:var(--s);
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;
+  background:var(--white);
+  color:var(--blush-deep);
+  font-family:'Fredoka',sans-serif;font-weight:600;font-size:12.5px;
+  border-radius:42% 58% 60% 40% / 55% 45% 55% 45%;
+  box-shadow:var(--shadow);
+  cursor:pointer;
+  transition:transform .25s ease, border-radius .25s ease;
+}
+.flower-badge:hover{
+  transform:rotate(6deg) scale(1.08);
+  border-radius:58% 42% 40% 60% / 45% 55% 45% 55%;
+}
+
+/* ---------- scalloped divider ---------- */
+.scallop{
+  height:26px;width:100%;
+  background:
+    radial-gradient(circle at 13px 0px, transparent 13px, var(--_c) 14px) repeat-x;
+  background-size:26px 26px;
+  transform:translateY(1px);
+}
+.scallop.up{transform:rotate(180deg) translateY(1px);}
+
+/* ---------- card ---------- */
+.card{
+  background:var(--white);
+  border-radius:24px;
+  box-shadow:var(--shadow);
+  padding:24px;
+}
+
+/* ---------- section wrapper ---------- */
+section{position:relative;z-index:1;}
+
+/* ---------- footer ---------- */
+footer{
+  text-align:center;
+  padding:34px 20px 44px;
+  font-size:14px;
+  color:var(--blush-deep);
+}
+
+/* ---------- utility ---------- */
+.center{text-align:center;}
+.stack{display:flex;flex-direction:column;gap:14px;}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+.container{max-width:1100px;margin:0 auto;padding:0 6vw;}
+
+@media(max-width:720px){
+  .nav-links{display:none;}
+}

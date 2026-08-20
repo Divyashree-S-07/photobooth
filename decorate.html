@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>decorate — photobooth 🌸</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+<script src="flowers.js"></script>
+<style>
+  .layout{
+    display:grid;grid-template-columns:.85fr 1fr .85fr;gap:26px;
+    padding:34px 6vw 80px;align-items:start;
+  }
+  .panel{background:var(--white);border-radius:24px;padding:24px;box-shadow:var(--shadow);}
+  .panel h3{font-size:19px;margin-bottom:2px;}
+  .panel .hint{font-size:13px;color:#8a5a6b;margin-bottom:16px;}
+
+  .stage-col{display:flex;flex-direction:column;align-items:center;gap:14px;}
+  #canvasWrap{
+    background:#fbeaef;border-radius:20px;padding:20px;box-shadow:var(--shadow);
+  }
+
+  .tpl-row, .cat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  .tpl{
+    width:64px;height:80px;border-radius:10px;border:2px solid var(--blush-mid);
+    background:#fff;cursor:pointer;display:flex;flex-direction:column;overflow:hidden;
+    transition:transform .15s;
+  }
+  .tpl:hover{transform:translateY(-3px);}
+  .tpl.active{border-color:var(--blush-deep);box-shadow:0 0 0 2px var(--blush-deep) inset;}
+  .tpl-label{font-size:10px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--blush-deep);padding-top:2px;}
+
+  .sticker-btn{
+    width:46px;height:46px;border-radius:12px;background:var(--blush-light);
+    border:2px solid transparent;display:flex;align-items:center;justify-content:center;
+    font-size:22px;cursor:pointer;transition:transform .15s;
+  }
+  .sticker-btn:hover{transform:scale(1.12) rotate(-6deg);border-color:var(--blush-mid);}
+  .sticker-btn img{width:30px;height:30px;pointer-events:none;}
+  .text-sticker{
+    padding:0 12px;height:40px;border-radius:12px;background:var(--blush-light);
+    display:flex;align-items:center;font-family:'Caveat',cursive;font-weight:700;
+    color:var(--blush-deep);font-size:18px;cursor:pointer;border:2px solid transparent;
+  }
+  .text-sticker:hover{border-color:var(--blush-mid);transform:translateY(-2px);}
+
+  .cat-label{font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;color:var(--blush-deep);
+    text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px;}
+  .cat-label:first-child{margin-top:0;}
+
+  .actions{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+  .note-input{
+    width:100%;padding:10px 14px;border-radius:12px;border:2px solid var(--blush-mid);
+    font-family:'Caveat',cursive;font-size:20px;color:var(--blush-deep);margin-bottom:16px;
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">🌷 photo<span class="script" style="font-size:26px;">booth</span></div>
+  <div class="nav-links">
+    <a href="index.html">home</a>
+    <a href="booth.html">the booth</a>
+  </div>
+  <a href="booth.html" class="btn btn-outline">📸 Take another polaroid</a>
+</nav>
+
+<div class="container" style="padding-top:26px;">
+  <span class="script" style="font-size:20px;">the decorating table</span>
+  <h1 style="font-size:36px;">Make it yours 🌷</h1>
+</div>
+
+<div class="layout container">
+
+  <div class="panel">
+    <h3>Paper &amp; ink</h3>
+    <div class="hint">Choose a polaroid template.</div>
+    <div class="tpl-row" id="tplRow">
+      <div class="tpl active" data-tpl="classic">
+        <div style="flex:1;background:#fff;margin:4px;border-radius:6px;"></div>
+        <div class="tpl-label">classic</div>
+      </div>
+      <div class="tpl" data-tpl="floral">
+        <div style="flex:1;background:#fff5f8;margin:4px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;">🌸</div>
+        <div class="tpl-label">floral</div>
+      </div>
+      <div class="tpl" data-tpl="scallop">
+        <div style="flex:1;background:#ffd2df;margin:4px;border-radius:6px;"></div>
+        <div class="tpl-label">scallop</div>
+      </div>
+      <div class="tpl" data-tpl="gingham">
+        <div style="flex:1;margin:4px;border-radius:6px;background:
+          linear-gradient(#fffdfb,#fffdfb) , repeating-linear-gradient(0deg,#ffc9d8 0 4px, transparent 4px 8px),
+          repeating-linear-gradient(90deg,#ffc9d8 0 4px, transparent 4px 8px);"></div>
+        <div class="tpl-label">gingham</div>
+      </div>
+      <div class="tpl" data-tpl="lace">
+        <div style="flex:1;background:#fff8f0;margin:4px;border-radius:6px;border:1px solid #f3c9d6;"></div>
+        <div class="tpl-label">lace</div>
+      </div>
+      <div class="tpl" data-tpl="sparkle">
+        <div style="flex:1;background:#F2A0B8;margin:4px;border-radius:6px;"></div>
+        <div class="tpl-label">sparkle</div>
+      </div>
+    </div>
+
+    <div class="hint" style="margin-top:2px;">A little caption</div>
+    <input id="captionInput" class="note-input" value="a good little day" maxlength="28">
+
+    <div class="cat-label">quick actions</div>
+    <div class="actions">
+      <button class="btn btn-outline" id="deleteSticker">Remove selected sticker</button>
+    </div>
+  </div>
+
+  <div class="stage-col">
+    <div id="canvasWrap"><canvas id="c"></canvas></div>
+    <div class="hint center">Drag a sticker onto the strip, then pinch the corner to resize or spin it 🌸</div>
+  </div>
+
+  <div class="panel">
+    <h3>Sticker tray</h3>
+    <div class="hint">Click a sticker to drop it onto your strip.</div>
+
+    <div class="cat-label">flowers</div>
+    <div class="cat" id="flowerCat"></div>
+
+    <div class="cat-label">bows & charms</div>
+    <div class="cat" id="charmCat"></div>
+
+    <div class="cat-label">cute icons</div>
+    <div class="cat" id="iconCat"></div>
+
+    <div class="cat-label">washi &amp; words</div>
+    <div class="cat">
+      <div class="text-sticker" data-text="xoxo">xoxo</div>
+      <div class="text-sticker" data-text="besties!">besties!</div>
+      <div class="text-sticker" data-text="good vibes">good vibes</div>
+    </div>
+
+    <div class="actions" style="margin-top:20px;">
+      <button class="btn btn-primary" id="downloadBtn">Download my strip 💌</button>
+      <button class="btn btn-outline" id="startOverBtn">Start a brand new strip</button>
+    </div>
+  </div>
+</div>
+
+<footer>made with 🌷 &amp; a little bit of glitter — photobooth</footer>
+
+<script>
+const shots = JSON.parse(localStorage.getItem('pb_shots') || '[]');
+if(shots.length === 0){
+  window.location.href = 'booth.html';
+}
+
+const PHOTO_W = 240, PHOTO_H = 150, GAP = 12, MARGIN = 24, CAPTION_H = 56;
+const canvasW = PHOTO_W + MARGIN*2;
+const canvasH = MARGIN + shots.length*(PHOTO_H+GAP) + CAPTION_H;
+
+const canvas = new fabric.Canvas('c', {
+  width: canvasW,
+  height: canvasH,
+  backgroundColor: '#ffffff'
+});
+
+let frameObj = null;
+let captionObj = null;
+let decorObjs = [];
+let currentTpl = 'classic';
+
+function buildFrame(tpl){
+  if(frameObj){ canvas.remove(frameObj); }
+  if(captionObj){ canvas.remove(captionObj); }
+  decorObjs.forEach(o=>canvas.remove(o));
+  decorObjs = [];
+
+  let bg = '#ffffff';
+  if(tpl==='floral') bg = '#fff5f8';
+  if(tpl==='scallop') bg = '#ffd2df';
+  if(tpl==='lace') bg = '#fff8f0';
+  if(tpl==='sparkle') bg = '#F2A0B8';
+
+  frameObj = new fabric.Rect({
+    left:0, top:0, width:canvasW, height:canvasH,
+    fill:bg, selectable:false, evented:false, rx:18, ry:18
+  });
+  canvas.add(frameObj);
+  frameObj.sendToBack();
+
+  if(tpl==='gingham'){
+    const tileImg = new Image();
+    tileImg.src = flowerDataUrl('gingham');
+    tileImg.onload = ()=>{
+      frameObj.set('fill', new fabric.Pattern({source:tileImg, repeat:'repeat'}));
+      canvas.renderAll();
+    };
+  }
+
+  // scallop trim along bottom edge
+  if(tpl==='scallop'){
+    for(let x=6; x<canvasW; x+=18){
+      const dot = new fabric.Circle({
+        left:x, top:canvasH-16, radius:9, fill:'#ffffff',
+        selectable:false, evented:false
+      });
+      canvas.add(dot); dot.sendToBack(); dot.bringForward();
+      decorObjs.push(dot);
+    }
+    frameObj.sendToBack();
+  }
+
+  // floral corners
+  if(tpl==='floral'){
+    placeDecor([
+      [4, 2, 'daisy', .4], [canvasW-30, 2, 'blossom', .4],
+      [4, canvasH-CAPTION_H-26, 'blossom', .4], [canvasW-30, canvasH-CAPTION_H-26, 'daisy', .4]
+    ]);
+  }
+
+  // gingham + bow template, echoing the plaid/charms reference
+  if(tpl==='gingham'){
+    placeDecor([
+      [canvasW-48, -6, 'bow', .55],
+      [canvasW-34, canvasH*0.34, 'star', .45],
+      [4, canvasH*0.55, 'blossom', .45],
+      [2, canvasH-CAPTION_H-34, 'heart', .5],
+      [canvasW-34, canvasH-CAPTION_H-30, 'daisy', .4]
+    ]);
+  }
+
+  // cream lace + roses template
+  if(tpl==='lace'){
+    placeDecor([
+      [canvasW/2-16, -8, 'bow', .5],
+      [canvasW-34, canvasH*0.3, 'butterfly', .4],
+      [2, canvasH*0.52, 'butterfly', .4],
+      [canvasW-42, canvasH-CAPTION_H-34, 'rose', .5]
+    ]);
+  }
+
+  // hot pink sparkle + lily template
+  if(tpl==='sparkle'){
+    placeDecor([
+      [canvasW/2-16, -8, 'bow', .5],
+      [10, canvasH*0.28, 'sparkle', .4],
+      [canvasW-30, canvasH*0.45, 'sparkle', .3],
+      [canvasW-46, canvasH-CAPTION_H-38, 'lily', .55]
+    ]);
+  }
+
+  const capText = document.getElementById('captionInput').value || 'a good little day';
+  captionObj = new fabric.Text(capText, {
+    left: canvasW/2, top: canvasH - CAPTION_H/2,
+    fontFamily:'Caveat', fontWeight:'700', fontSize:26,
+    fill: tpl==='sparkle' ? '#FFFFFF' : '#B85A75',
+    originX:'center', originY:'center', selectable:false, evented:false
+  });
+  canvas.add(captionObj);
+
+  canvas.renderAll();
+}
+
+function placeDecor(list){
+  list.forEach(([x,y,name,scale])=>{
+    fabric.Image.fromURL(flowerDataUrl(name), (img)=>{
+      img.set({left:x, top:y, scaleX:scale, scaleY:scale, selectable:false, evented:false});
+      canvas.add(img);
+      img.bringToFront();
+      captionObj && captionObj.bringToFront();
+      decorObjs.push(img);
+    });
+  });
+}
+
+// load photos once, fixed positions, non-interactive
+function loadPhotos(){
+  shots.forEach((src, i)=>{
+    fabric.Image.fromURL(src, (img)=>{
+      const scale = Math.max(PHOTO_W/img.width, PHOTO_H/img.height);
+      img.set({
+        left: MARGIN, top: MARGIN + i*(PHOTO_H+GAP),
+        scaleX:scale, scaleY:scale,
+        selectable:false, evented:false
+      });
+      img.clipPath = new fabric.Rect({
+        width: PHOTO_W/scale, height: PHOTO_H/scale, rx:10, ry:10,
+        originX:'left', originY:'top'
+      });
+      canvas.add(img);
+      canvas.renderAll();
+    }, {crossOrigin:'anonymous'});
+  });
+}
+
+buildFrame(currentTpl);
+loadPhotos();
+
+document.getElementById('captionInput').addEventListener('input', ()=> buildFrame(currentTpl));
+
+document.querySelectorAll('.tpl').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tpl').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    currentTpl = t.dataset.tpl;
+    buildFrame(currentTpl);
+  });
+});
+
+function addEmojiSticker(emoji){
+  const txt = new fabric.Text(emoji, {
+    left: canvasW/2 - 20 + Math.random()*20,
+    top: canvasH/2 - 20 + Math.random()*20,
+    fontSize:44,
+    hasControls:true,
+    cornerColor:'#CF7486', cornerStyle:'circle', transparentCorners:false,
+    borderColor:'#CF7486'
+  });
+  canvas.add(txt);
+  canvas.setActiveObject(txt);
+}
+
+function addFlowerSticker(name){
+  fabric.Image.fromURL(flowerDataUrl(name), (img)=>{
+    img.set({
+      left: canvasW/2 - 24 + Math.random()*24,
+      top: canvasH/2 - 24 + Math.random()*24,
+      scaleX:0.85, scaleY:0.85,
+      hasControls:true,
+      cornerColor:'#CF7486', cornerStyle:'circle', transparentCorners:false,
+      borderColor:'#CF7486'
+    });
+    canvas.add(img);
+    canvas.setActiveObject(img);
+  });
+}
+
+// build the illustrated sticker trays
+const FLOWER_NAMES = ['daisy','blossom','rose','tulip','sunflower','sprig'];
+const CHARM_NAMES = ['bow','star','heart','butterfly'];
+const ICON_NAMES = ['heart','sparkle','star','bow'];
+
+function fillTray(containerId, names){
+  const el = document.getElementById(containerId);
+  names.forEach(name=>{
+    const b = document.createElement('div');
+    b.className = 'sticker-btn';
+    b.innerHTML = `<img src="${flowerDataUrl(name)}" alt="${name}">`;
+    b.addEventListener('click', ()=> addFlowerSticker(name));
+    el.appendChild(b);
+  });
+}
+fillTray('flowerCat', FLOWER_NAMES);
+fillTray('charmCat', CHARM_NAMES);
+fillTray('iconCat', ICON_NAMES);
+
+function addTextSticker(text){
+  const txt = new fabric.Text(text, {
+    left: canvasW/2 - 40, top: canvasH/2,
+    fontFamily:'Caveat', fontWeight:'700', fontSize:30, fill:'#CF7486',
+    hasControls:true,
+    cornerColor:'#CF7486', cornerStyle:'circle', transparentCorners:false,
+    borderColor:'#CF7486'
+  });
+  canvas.add(txt);
+  canvas.setActiveObject(txt);
+}
+
+document.querySelectorAll('.sticker-btn').forEach(b=>{
+  b.addEventListener('click', ()=> addEmojiSticker(b.dataset.emoji));
+});
+document.querySelectorAll('.text-sticker').forEach(b=>{
+  b.addEventListener('click', ()=> addTextSticker(b.dataset.text));
+});
+
+document.getElementById('deleteSticker').addEventListener('click', ()=>{
+  const obj = canvas.getActiveObject();
+  if(obj && obj!==frameObj && obj!==captionObj){ canvas.remove(obj); }
+});
+window.addEventListener('keydown', (e)=>{
+  if((e.key==='Delete' || e.key==='Backspace') && document.activeElement.tagName!=='INPUT'){
+    const obj = canvas.getActiveObject();
+    if(obj && obj!==frameObj && obj!==captionObj){ canvas.remove(obj); }
+  }
+});
+
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+  canvas.discardActiveObject();
+  canvas.renderAll();
+  const dataUrl = canvas.toDataURL({format:'png', multiplier:3});
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = 'photobooth-strip.png';
+  a.click();
+});
+
+document.getElementById('startOverBtn').addEventListener('click', ()=>{
+  localStorage.removeItem('pb_shots');
+  localStorage.removeItem('pb_filter');
+  window.location.href = 'booth.html';
+});
+</script>
+</body>
+</html>
