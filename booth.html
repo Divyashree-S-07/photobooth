@@ -77,25 +77,25 @@
   }
   .printer-overlay.show{display:flex;}
   .printer-box{
-    background:var(--blush-light);border-radius:26px;padding:30px 30px 46px;
+    background:var(--blush-light);border-radius:26px;padding:22px 26px 30px;
     width:260px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);
     position:relative;overflow:visible;
   }
-  .printer-slot{
-    height:16px;background:#5C3242;border-radius:8px;margin-bottom:6px;
-  }
+  .printer-stage{ position:relative; height:230px; margin-bottom:6px; }
+  .printer-machine{ position:absolute; top:0; left:0; width:100%; z-index:2; filter:drop-shadow(0 6px 10px rgba(0,0,0,.15)); }
   .printer-strip{
-    width:150px;margin:0 auto;background:#fff;border-radius:12px;padding:10px 10px 20px;
-    box-shadow:0 8px 20px rgba(0,0,0,.2);
-    transform:translateY(-160px);
-    animation:print 2.4s cubic-bezier(.2,.9,.3,1) forwards;
+    position:absolute; left:50%; margin-left:-75px; top:78px;
+    width:150px; background:#fff; border-radius:12px; padding:10px 10px 20px;
+    box-shadow:0 8px 20px rgba(0,0,0,.2); z-index:1;
+    transform:translateY(-8px);
+    animation:print 2.3s cubic-bezier(.22,.85,.3,1.05) forwards;
   }
   @keyframes print{
-    0%{transform:translateY(-170px);}
-    100%{transform:translateY(6px);}
+    0%{transform:translateY(-8px);}
+    100%{transform:translateY(92px);}
   }
   .printer-strip .mini{height:38px;border-radius:8px;margin-bottom:6px;background:linear-gradient(135deg,#ffc1d0,#f6c667);}
-  .printer-caption{font-family:'Fredoka',sans-serif;font-weight:600;color:var(--blush-deep);margin-top:16px;}
+  .printer-caption{font-family:'Fredoka',sans-serif;font-weight:600;color:var(--blush-deep);margin-top:4px;}
   .confetti{position:absolute;font-size:20px;opacity:0;}
 </style>
 </head>
@@ -166,9 +166,29 @@
 
 <div class="printer-overlay" id="printerOverlay">
   <div class="printer-box">
-    <div class="printer-slot"></div>
-    <div class="printer-strip" id="printerStrip">
-      <div class="mini"></div><div class="mini"></div><div class="mini"></div>
+    <div class="printer-stage">
+      <svg class="printer-machine" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg">
+        <!-- roof sign -->
+        <rect x="55" y="2" width="130" height="34" rx="10" fill="#FFFFFF" stroke="#E7899E" stroke-width="2"/>
+        <text x="120" y="24" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#B85A75">photo booth</text>
+        <!-- body -->
+        <rect x="14" y="40" width="212" height="112" rx="22" fill="#CF7486" stroke="#B85A75" stroke-width="2"/>
+        <!-- little lens -->
+        <circle cx="196" cy="70" r="14" fill="#FFE6ED" stroke="#FFFFFF" stroke-width="2"/>
+        <circle cx="196" cy="70" r="6" fill="#FFFFFF" opacity=".85"/>
+        <!-- curtain hint stripes -->
+        <path d="M30,54 C34,80 26,106 30,132" stroke="#E7899E" stroke-width="2.4" fill="none" opacity=".55"/>
+        <path d="M44,50 C48,78 40,108 44,138" stroke="#E7899E" stroke-width="2.4" fill="none" opacity=".55"/>
+        <path d="M58,48 C62,78 54,110 58,142" stroke="#E7899E" stroke-width="2.4" fill="none" opacity=".55"/>
+        <!-- little buttons -->
+        <circle cx="150" cy="120" r="6" fill="#F6C667"/>
+        <circle cx="168" cy="120" r="6" fill="#FFFFFF"/>
+        <!-- print slot -->
+        <rect x="72" y="128" width="96" height="12" rx="6" fill="#3a2530"/>
+      </svg>
+      <div class="printer-strip" id="printerStrip">
+        <div class="mini"></div><div class="mini"></div><div class="mini"></div>
+      </div>
     </div>
     <div class="printer-caption">your strip is ready! 🌷</div>
     <div style="margin-top:16px;">
